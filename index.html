@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8"        >
+    <meta name="viewport" content="width=device-width, initial-scale=1" >
+    <title>Práctica: Ventanas emergentes (Pop-ups)</title>
+   
+  </head>
+  <body>
+    <h1>Práctic9a: Ventanas emergentes (Pop-ups)</h1>
+    <p>En esta práctica verás varios tipos de ventanas emergentes: las nativas 
+	(alert/confirm/prompt), pop-up de ventana nueva, &lt;dialog&gt; HTML, 
+	modales personalizados, toasts, tooltips y un menú contextual personalizado.
+	Prueba cada ejemplo y completa los ejercicios al final.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Alert / Confirm / Prompt (nativos)</h2>
+        <p>Estos métodos detienen la ejecución de JS (modal bloqueante).</p>
+        <button id="btnAlert">Mostrar alert()</button>
+        <button id="btnConfirm">Mostrar confirm()</button>
+        <button id="btnPrompt">Mostrar prompt()</button>
+        <div id="resultNative" style="margin-top:8px;color:#374151"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. window.open (nueva ventana/pestaña)</h2>
+        <p>Abre una ventana o pestaña nueva — muchos navegadores bloquean pop-ups
+		si no son por
+		interacción del usuario.</p>
+        <button id="btnOpen">Abrir ventana nueva</button>
+        <div style="margin-top:8px;color:#374151">Consejo: prueba el comportamiento 
+		en diferentes
+		navegadores.</div>
+      </div>
+
+      <div class="card">
+        <h2>3. &lt;dialog&gt; (API nativa de modal)</h2>
+        <p>Soporta método showModal() y close().</p>
+        <dialog id="dlgExample">
+          <form method="dialog">
+            <p>Este es un &lt;dialog&gt; nativo. Es accesible y sencillo.</p>
+            <menu>
+              <button id="closeDlg">Cerrar</button>
+            </menu>
+          </form>
+        </dialog>
+        <button id="btnDlg">Abrir dialog()</button>
+      </div>
+
+      <div class="card">
+        <h2>4. Modal personalizado (overlay)</h2>
+        <p>Modal no bloqueante, control completo con CSS/JS.</p>
+        <button id="btnOpenModal">Abrir modal</button>
+        <div class="overlay" id="overlay">
+          <div class="modal">
+            <h3>Modal personalizado</h3>
+            <p>Puedes poner formularios, texto y botones aquí.</p>
+            <button id="closeModal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. Toast (notificación temporal)</h2>
+        <p>Mensajes no intrusivos que desaparecen solos.</p>
+        <button id="btnToast">Mostrar toast</button>
+        <div class="toast" id="toast">¡Acción completada!</div>
+      </div>
+
+      <div class="card">
+        <h2>6. Tooltip CSS</h2>
+        <p>Pasa el ratón sobre el texto para ver un tooltip simple.</p>
+        <span class="tooltip">Pasa aquí
+          <span class="tip">Soy un tooltip creado con CSS</span>
+        </span>
+      </div>
+
+      <div class="card">
+        <h2>7. Menú contextual personalizado</h2>
+        <p>Haz clic derecho en la caja de abajo para ver el menú personalizado.</p>
+        <div id="context-box" style="border:1px dashed #cbd5e1; padding:16px; border-radius:8px;">Haz 
+		clic derecho aquí</div>
+        <div id="custom-menu">
+          <div style="padding:6px 10px; cursor:pointer;">Opción A</div>
+          <div style="padding:6px 10px; cursor:pointer;">Opción B</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>8. API de Notificaciones (Notification)</h2>
+        <p>Si el navegador permite, envía una notificación del sistema. Se solicita permiso al
+		usuario.</p>
+        <button id="btnNotify">Pedir permiso y notificar</button>
+        <div id="notifyResult" style="margin-top:8px;color:#374151"></div>
+      </div>
+    </div>
+
+    <hr style="margin:20px 0">
+      <h2>Ejercicios</h2>
+      <ol>
+        <li>Modifica el modal personalizado para que tenga un formulario con 2 campos y un botón "Enviar". Al enviar, cierra el modal y muestra un toast con los valores.</li>
+        <li>Haz que el &lt;dialog&gt; pase el foco al primer campo de un formulario dentro del dialog cuando se abra (accesibilidad).</li>
+        <li>Implementa una opción en el menú contextual que copie un texto al portapapeles usando navigator.clipboard.writeText().</li>
+        <li>Prueba las notificaciones del sistema (Notification API) y detecta si el navegador no soporta la API — muestra un mensaje alternativo en la página.</li>
+        <li>Evita que window.open abra una ventana si el navegador bloquea pop-ups: detecta si la referencia devuelta es null y muestra un mensaje en la página.</li>
+      </ol>
+
+      <script>
+        // 1. Alert / Confirm / Prompt
+        document.getElementById('btnAlert').addEventListener('click', function(){
+          alert('Este es un alert() nativo.');
+          document.getElementById('resultNative').textContent = 'Se mostró alert()';
+        });
+        document.getElementById('btnConfirm').addEventListener('click', function(){
+          const ok = confirm('¿Quieres continuar?');
+          document.getElementById('resultNative').textContent = 'confirm() devolvió: ' + ok;
+        });
+        document.getElementById('btnPrompt').addEventListener('click', function(){
+          const name = prompt('¿Cuál es tu nombre?','');
+          document.getElementById('resultNative').textContent = 'prompt() devolvió: ' + name;
+        });
+
+        // 2. window.open
+        document.getElementById('btnOpen').addEventListener('click', function(){
+          const w = window.open('', '_blank', 'width=400,height=300');
+          if (!w) {
+            alert('Pop-up bloqueado por el navegador. Intenta permitir ventanas emergentes para este sitio.');
+            return;
+          }
+          w.document.write('<p style="font-family:Arial">Hola desde la nueva ventana!</p>');
+          w.document.title = 'Pop-up de práctica';
+        });
+
+        // 3. <dialog>
+          const dlg = document.getElementById('dlgExample');
+          document.getElementById('btnDlg').addEventListener('click', function(){
+            if (typeof dlg.showModal === 'function') {
+              dlg.showModal();
+            } else {
+            alert('El elemento <dialog> no es soportado en este navegador.');
+            }
+          });
+          document.getElementById('closeDlg').addEventListener('click', function(){ dlg.close(); });
+
+          // 4. Modal personalizado
+          const overlay = document.getElementById('overlay');
+          document.getElementById('btnOpenModal').addEventListener('click', function(){ overlay.style.display = 'flex'; });
+          document.getElementById('closeModal').addEventListener('click', function(){ overlay.style.display = 'none'; });
+          overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.style.display = 'none'; });
+
+          // 5. Toast
+          const toast = document.getElementById('toast');
+          document.getElementById('btnToast').addEventListener('click', function(){
+            toast.style.display = 'block';
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(()=> toast.style.display='none', 400); }, 2500);
+          });
+
+          // 7. Custom context menu
+          const box = document.getElementById('context-box');
+          const menu = document.getElementById('custom-menu');
+          box.addEventListener('contextmenu', function(e){
+            e.preventDefault();
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+            menu.style.display = 'block';
+          });
+          window.addEventListener('click', function(){ menu.style.display = 'none'; });
+
+          // 8. Notification API
+          document.getElementById('btnNotify').addEventListener('click', async function(){
+            const resultEl = document.getElementById('notifyResult');
+            if (!('Notification' in window)) {
+              resultEl.textContent = 'Este navegador no soporta la API de Notificaciones.';
+              return;
+            }
+            if (Notification.permission === 'granted') {
+              new Notification('¡Hola!','{ body: "Notificación desde la práctica." }');
+              resultEl.textContent = 'Notificación enviada.';
+            } else if (Notification.permission !== 'denied') {
+            const p = await Notification.requestPermission();
+            resultEl.textContent = 'Permiso: ' + p;
+            if (p === 'granted') new Notification('¡Gracias!', { body: 'Has permitido notificaciones.' });
+          } else {
+          resultEl.textContent = 'Permiso denegado. Cambia la configuración del navegador para permitir notificaciones.';
+        }
+      });
+
+      // Accesibilidad: cuando dialog se abre, pasar foco al primer input (ejercicio sugerido)
+      dlg.addEventListener('close', () => { /* placeholder para ejercicio 2 */ });
+
+      // Extras: captura de teclas para cerrar modal con Escape
+      window.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') {
+          overlay.style.display = 'none';
+          if (dlg.open) dlg.close();
+        }
+      });
+    </script>
+
+    <!-- FIN DEL DOCUMENTO -->
+  </body>
+</html>
